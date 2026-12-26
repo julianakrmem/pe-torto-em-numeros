@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14665a">
+<meta name="description" content="Painel de dados do SUS sobre o pé torto congênito no Brasil: quantos bebês nascem com a deformidade, quantas cirurgias o SUS faz, por que as revisões cirúrgicas crescem e por que a órtese de abdução não aparece nos registros.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2314665a'/><path d='M13 5c3 0 5 2.4 5 5.4 0 2.2-1 3.8-2.4 5.2-1.2 1.2-1.8 2.3-1.8 3.9 0 1.9 1.4 3.5 3.4 3.5 1 0 1.9-.4 2.5-1.1.5-.6 1.4-.7 2-.2.6.5.7 1.4.2 2-1.1 1.3-2.8 2.1-4.7 2.1-3.6 0-6.2-2.7-6.2-6.3 0-2.4 1-4.1 2.6-5.8 1-1.1 1.6-2 1.6-3.3C15 8.6 14.1 7.8 13 7.8c-1.2 0-2.2.9-2.2 2.1 0 .8-.6 1.4-1.4 1.4S8 10.7 8 9.9C8 7.2 10.2 5 13 5Z' fill='%23fbfcfc'/></svg>">
+<title>Pé Torto em Números — o pé torto congênito no SUS em dados</title>
+<style>
+  :root{
+    --verde:#14665a; --verde-escuro:#0d463d; --verde-claro:#2a9d8f;
+    --coral:#e4572e; --ambar:#f2a541; --azul:#1f5c78;
+    --tinta:#1c2430; --muted:#55606e; --linha:#dfe6ec;
+    --fundo:#f7f5f1; --cartao:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--fundo); color:var(--tinta);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.6;
+  }
+  header{
+    background:linear-gradient(150deg,var(--verde-escuro),var(--verde) 60%,#1d8471);
+    color:#fff; padding:3.2rem 1.2rem 2.6rem;
+  }
+  .miolo{max-width:920px;margin:0 auto;padding:0 1.2rem}
+  header .miolo{padding:0}
+  .selo{
+    display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    padding:.25rem .8rem;border-radius:999px;font-size:.82rem;font-weight:600;letter-spacing:.02em;
+  }
+  h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;margin:.9rem 0 .4rem;letter-spacing:-.02em}
+  .subtitulo{font-size:clamp(1rem,2.6vw,1.25rem);opacity:.94;max-width:44rem;margin:0}
+  .autoria{margin-top:1.4rem;font-size:.95rem;opacity:.92}
+  .autoria a{color:#ffd9a8;font-weight:600}
+  nav{
+    position:sticky;top:0;z-index:5;background:rgba(247,245,241,.94);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--linha);
+  }
+  nav .miolo{display:flex;gap:.4rem;overflow-x:auto;padding:.55rem 1.2rem;scrollbar-width:none}
+  nav a{
+    white-space:nowrap;text-decoration:none;color:var(--verde-escuro);font-weight:600;font-size:.9rem;
+    padding:.35rem .8rem;border-radius:999px;border:1px solid var(--linha);background:#fff;
+  }
+  nav a:hover{border-color:var(--verde);color:var(--verde)}
+  main{padding:2rem 0 1rem}
+  section{margin:0 0 2.6rem;scroll-margin-top:4.5rem}
+  h2{font-size:clamp(1.4rem,3.6vw,1.9rem);line-height:1.2;margin:0 0 .5rem;letter-spacing:-.01em}
+  h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+  p{margin:.6rem 0;max-width:46rem}
+  .destaque{font-size:1.06rem}
+  .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.9rem;margin:1.4rem 0}
+  .numero{
+    background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1.1rem 1.2rem;
+    box-shadow:0 6px 18px rgba(28,36,48,.05);
+  }
+  .numero b{display:block;font-size:1.9rem;line-height:1.1;color:var(--verde-escuro);letter-spacing:-.02em}
+  .numero.coral b{color:var(--coral)}
+  .numero span{font-size:.88rem;color:var(--muted)}
+  figure{margin:1.4rem 0;background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1rem;box-shadow:0 6px 18px rgba(28,36,48,.05)}
+  figure img{width:100%;height:auto;display:block;border-radius:10px}
+  figcaption{font-size:.88rem;color:var(--muted);margin-top:.7rem}
+  .leitura{
+    border-left:4px solid var(--ambar);background:#fdf6ea;border-radius:0 16px 16px 0;
+    padding:.9rem 1.1rem;margin:1.2rem 0;
+  }
+  .leitura p{margin:.3rem 0}
+  .alerta{
+    border-left:4px solid var(--coral);background:#fdf0ea;border-radius:0 16px 16px 0;
+    padding:.9rem 1.1rem;margin:1.2rem 0;
+  }
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.9rem;margin:1.2rem 0}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1.1rem 1.2rem}
+  .cartao h3{margin-top:0}
+  .cartao ul{margin:.4rem 0;padding-left:1.15rem}
+  .cartao li{margin:.3rem 0}
+  .etiqueta{
+    display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    padding:.18rem .6rem;border-radius:999px;margin-bottom:.5rem;
+  }
+  .fase1{background:#e2f2ef;color:#0d5c4f}
+  .fase2{background:#fdf0d8;color:#8a5a12}
+  .fase3{background:#fde3d8;color:#a83a14}
+  ol.passos{counter-reset:passo;list-style:none;padding:0;margin:1.2rem 0}
+  ol.passos li{
+    counter-increment:passo;position:relative;background:var(--cartao);border:1px solid var(--linha);
+    border-radius:18px;padding:1rem 1.2rem 1rem 4rem;margin:.7rem 0;
+  }
+  ol.passos li::before{
+    content:counter(passo);position:absolute;left:1.1rem;top:1rem;width:2rem;height:2rem;
+    border-radius:50%;background:var(--verde);color:#fff;font-weight:700;
+    display:grid;place-items:center;
+  }
+  ol.passos b{display:block;margin-bottom:.15rem}
+  table{width:100%;border-collapse:collapse;background:var(--cartao);border:1px solid var(--linha);border-radius:16px;overflow:hidden;font-size:.94rem}
+  th,td{padding:.6rem .8rem;text-align:right;border-bottom:1px solid var(--linha)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{background:#e9f2ef;color:var(--verde-escuro)}
+  tbody tr:last-child td{border-bottom:0;font-weight:700}
+  .rolagem{overflow-x:auto;border-radius:16px}
+  footer{border-top:1px solid var(--linha);padding:2rem 0 3rem;color:var(--muted);font-size:.92rem}
+  footer a{color:var(--verde);font-weight:600}
+  .referencias{font-size:.9rem;color:var(--muted);padding-left:1.2rem}
+  .referencias li{margin:.35rem 0}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="miolo">
+    <span class="selo">Painel de dados do SUS · 2015 a 2025</span>
+    <h1>Pé Torto em Números</h1>
+    <p class="subtitulo">O pé torto congênito no Brasil: quantos bebês nascem com a deformidade,
+    quantas cirurgias o SUS faz, por que a recidiva cresce e por que a etapa que decide o
+    tratamento não aparece em nenhum registro.</p>
+    <p class="autoria">A partir do capítulo de livro de <b>Juliana Carmem Costa</b>, com a Dra. Maria
+    Beatriz Cardoso como coautora e orientadora, publicado em <i>SUS II ED</i> (Editora Humanize,
+    2026, ISBN 978-65-5255-087-3). O capítulo analisou 2015 a 2024; este painel atualiza a série
+    até 2025 com o mesmo método.
+    <a href="https://doi.org/10.5281/zenodo.24881780">Ler o capítulo · DOI 10.5281/zenodo.24881780</a></p>
+  </div>
+</header>
+
+<nav aria-label="Seções do painel">
+  <div class="miolo">
+    <a href="#numeros">Os números</a>
+    <a href="#cirurgias">As cirurgias</a>
+    <a href="#recidiva">A recidiva</a>
+    <a href="#ortese">A órtese invisível</a>
+    <a href="#regioes">Região a região</a>
+    <a href="#estados">Estado a estado</a>
+    <a href="#bebe">Quem é o bebê</a>
+    <a href="#ponseti">O método de Ponseti</a>
+    <a href="#metodo">Método e limites</a>
+  </div>
+</nav>
+
+<main class="miolo">
+
+<section id="numeros">
+  <h2>Os números</h2>
+  <p class="destaque">Entre 2015 e 2025, <b>29.687 bebês</b> foram registrados ao nascer com
+  deformidade congênita dos pés no Brasil, quase <b>2.700 por ano</b>. No mesmo período, o SUS
+  aprovou <b>30.782 internações</b> para cirurgia de pé torto congênito, ao custo de
+  <b>R$ 13,5 milhões</b>. E a parte desse total que mais cresce é a que não deveria existir:
+  a cirurgia de revisão, feita quando o pé volta a entortar.</p>
+
+  <div class="numeros">
+    <div class="numero"><b>29.687</b><span>bebês registrados com deformidade congênita dos pés (Q66), 2015 a 2025</span></div>
+    <div class="numero"><b>0,99</b><span>registro por 1.000 nascidos vivos, média do período</span></div>
+    <div class="numero"><b>30.782</b><span>internações para cirurgia de pé torto no SUS</span></div>
+    <div class="numero coral"><b>16,7%</b><span>das cirurgias de 2025 foram revisões, contra 8,6% em 2015</span></div>
+  </div>
+
+  <figure>
+    <img src="graficos/nascimentos_q66.png" alt="Gráfico de barras com a linha da proporção: os registros de deformidade congênita dos pés variam de 2.622 em 2015 a 3.165 em 2025, e a proporção por 1.000 nascidos vivos sobe de 0,87 para 1,29, cruzando em 2025 a linha tracejada da prevalência global estimada de 1,18.">
+    <figcaption>Bebês registrados com deformidade congênita dos pés (categoria Q66 da CID-10) por ano
+    de nascimento e proporção por 1.000 nascidos vivos. Fonte: SINASC/DATASUS, por residência da
+    mãe, coleta em dezembro de 2026.</figcaption>
+  </figure>
+
+  <div class="leitura">
+    <p><b>Como ler esta subida.</b> O número de nascimentos no Brasil caiu no período, de 3,02
+    milhões em 2015 para 2,46 milhões em 2025, e mesmo assim o registro de deformidade dos pés
+    subiu. A proporção passou de 0,87 para 1,29 por 1.000 nascidos vivos. Isso não prova que mais
+    bebês estejam nascendo com pé torto: a leitura mais provável, e a do capítulo, é que a
+    notificação na Declaração de Nascido Vivo melhorou. A prevalência global estimada em revisão
+    sistemática com mais de 44 milhões de nascimentos é de <b>1,18 por 1.000</b>. O Brasil passou
+    quase toda a série abaixo dela, o que indica subnotificação, e só cruzou essa linha em 2025.
+    Bebê não registrado ao nascer é bebê que pode começar o tratamento tarde.</p>
+  </div>
+</section>
+
+<section id="cirurgias">
+  <h2>As cirurgias</h2>
+  <p>O SUS registra três procedimentos específicos para o pé torto congênito: o tratamento
+  cirúrgico, a revisão cirúrgica e o tratamento do pé torto inveterado, que é o pé que chegou
+  tarde, já rígido. Somados, foram <b>30.782 internações em onze anos</b>, cerca de 2.800 por ano,
+  com valor médio de <b>R$ 438 por internação</b> em valores nominais.</p>
+
+  <figure>
+    <img src="graficos/cirurgias_por_ano.png" alt="Gráfico de barras empilhadas: as cirurgias de pé torto caem de 3.349 em 2015 para 1.795 em 2020, na pandemia, e se recuperam até 3.074 em 2024. A faixa coral das revisões cirúrgicas cresce visivelmente nos últimos anos.">
+    <figcaption>Internações aprovadas para os três procedimentos de pé torto congênito, por ano de
+    processamento e local de residência. Fonte: SIH/SUS, processado pelo DATASUS.</figcaption>
+  </figure>
+
+  <p>A queda de 2020 é a pandemia: <b>1.795 internações, 41% abaixo da média de 2015 a 2019</b>,
+  compatível com a suspensão das cirurgias eletivas. Depois veio a recuperação, provavelmente com
+  demanda reprimida. Repare no que não voltou ao lugar: o tratamento do pé torto inveterado segue
+  em torno de <b>178 internações por ano</b>. São crianças diagnosticadas ou tratadas tarde demais
+  para o caminho simples, em um país onde o tratamento ideal começa nas primeiras semanas de vida.</p>
+</section>
+
+<section id="recidiva">
+  <h2>A recidiva é o achado</h2>
+  <p class="destaque">As revisões cirúrgicas passaram de <b>287 em 2015 para 464 em 2025</b>, alta
+  de 62%, e a participação delas no total quase dobrou, de <b>8,6% para 16,7%</b>. Em 2025, uma em
+  cada seis cirurgias de pé torto no SUS foi para corrigir um pé que já tinha sido tratado.</p>
+
+  <figure>
+    <img src="graficos/revisoes_participacao.png" alt="Gráfico de linha: a participação das revisões cirúrgicas no total de cirurgias de pé torto sobe de 8,6% em 2015 para 16,7% em 2025, com aceleração em 2024 e 2025.">
+    <figcaption>Participação da revisão cirúrgica no total de cirurgias de pé torto congênito.
+    Fonte: SIH/SUS, processado pelo DATASUS.</figcaption>
+  </figure>
+
+  <p>O código de revisão não distingue a reintervenção depois de uma cirurgia primária da
+  reintervenção depois de uma recidiva do método de Ponseti. Ainda assim, o padrão é compatível
+  com falha na fase de manutenção do tratamento, que a literatura aponta como a principal causa de
+  recidiva. A recidiva relatada nas séries varia de 26% a 48%, e o determinante mais consistente é
+  um só: <b>o uso inadequado da órtese de abdução</b>. Em uma das séries clássicas, a não adesão à
+  órtese multiplicou a chance de recidiva por mais de cem.</p>
+
+  <div class="alerta">
+    <p><b>O ponto central do capítulo:</b> o SUS está operando cada vez mais a consequência, sem
+    conseguir enxergar a causa. A etapa que decide se o pé fica corrigido, a órtese, não tem registro
+    próprio nos sistemas de informação. É o que a próxima seção mostra.</p>
+  </div>
+</section>
+
+<section id="ortese">
+  <h2>A órtese invisível</h2>
+  <p>Na tabela de procedimentos do SUS, o SIGTAP, <b>não existe código específico para a órtese de
+  abdução</b> usada no método de Ponseti, aquela com a barra que mantém os pés virados para fora.
+  O subgrupo de órteses tem órtese suropodálica, cruropodálica e até o suspensório de Pavlik, usado
+  na displasia do quadril. A órtese do pé torto, não.</p>
+
+  <p>Quando ela é concedida, e ela deve ser concedida gratuitamente, preferencialmente pelas
+  Oficinas Ortopédicas, o registro cai em código genérico. Resultado: nenhum gestor consegue
+  responder, com dados nacionais, a perguntas básicas da linha de cuidado.</p>
+
+  <div class="grade">
+    <div class="cartao">
+      <span class="etiqueta fase3">Não se sabe</span>
+      <h3>Quanto tempo até a órtese?</h3>
+      <p>Quantos dias entre a retirada do último gesso e a entrega da órtese, quando o protocolo
+      manda aplicar imediatamente.</p>
+    </div>
+    <div class="cartao">
+      <span class="etiqueta fase3">Não se sabe</span>
+      <h3>Quantas crianças recebem?</h3>
+      <p>Qual é a cobertura da concessão entre as crianças que terminaram a fase de gessos.</p>
+    </div>
+    <div class="cartao">
+      <span class="etiqueta fase3">Não se sabe</span>
+      <h3>E as trocas?</h3>
+      <p>Se a órtese é trocada conforme o pé cresce, ao longo de anos de uso, até os quatro anos
+      de idade.</p>
+    </div>
+  </div>
+
+  <p>A recomendação do capítulo é direta: <b>criar o procedimento específico da órtese de abdução
+  no SIGTAP</b> e incluir indicadores de adesão no monitoramento da linha de cuidado. Sem isso, a
+  recidiva continua aparecendo só no fim da linha, como cirurgia de revisão, que é o jeito mais
+  caro e mais sofrido de descobrir que a manutenção falhou.</p>
+</section>
+
+<section id="regioes">
+  <h2>Região a região</h2>
+  <p>Comparar o número de cirurgias com o número de bebês registrados mostra onde a rede opera
+  mais e onde opera menos para cada criança identificada. No Brasil, foram <b>103,7 cirurgias para
+  cada 100 bebês registrados com Q66</b> no período. A razão passa de 100 porque uma mesma criança
+  pode ter mais de uma internação, porque as cirurgias atingem várias idades e porque a categoria
+  Q66 inclui outras deformidades dos pés além do pé torto.</p>
+
+  <figure>
+    <img src="graficos/razao_por_regiao.png" alt="Gráfico de barras horizontais: cirurgias de pé torto por 100 bebês registrados com Q66. Norte 129,7, Sudeste 121,6, Sul 111,2, Nordeste 79,9 e Centro-Oeste 76,4, com a linha do Brasil em 103,7.">
+    <figcaption>Cirurgias de pé torto por 100 registros de Q66, por região de residência, 2015 a
+    2025. Fontes: SIH/SUS e SINASC/DATASUS.</figcaption>
+  </figure>
+
+  <div class="rolagem">
+  <table>
+    <thead>
+      <tr><th>Região</th><th>Q66 por 1.000 nascidos vivos</th><th>Bebês registrados</th>
+      <th>Cirurgias</th><th>Cirurgias por 100 registros</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Norte</td><td>0,90</td><td>2.964</td><td>3.844</td><td>129,7</td></tr>
+      <tr><td>Nordeste</td><td>1,15</td><td>9.693</td><td>7.743</td><td>79,9</td></tr>
+      <tr><td>Sudeste</td><td>0,91</td><td>10.555</td><td>12.836</td><td>121,6</td></tr>
+      <tr><td>Sul</td><td>0,98</td><td>4.056</td><td>4.512</td><td>111,2</td></tr>
+      <tr><td>Centro-Oeste</td><td>0,94</td><td>2.419</td><td>1.847</td><td>76,4</td></tr>
+      <tr><td>Brasil</td><td>0,99</td><td>29.687</td><td>30.782</td><td>103,7</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="leitura">
+    <p><b>Duas leituras possíveis, e o dado sozinho não decide.</b> O Nordeste registra mais bebês
+    por nascimento, 1,15 por 1.000, e opera menos para cada um, 79,9 por 100. Isso pode ser maior
+    resolução com gesso, que é o desfecho desejado, ou menor acesso à atenção especializada, que é
+    o oposto. O Norte opera mais para cada bebê registrado, e as internações de residentes da
+    região cresceram com força no período, o que pode refletir ampliação recente de serviços de
+    referência. Só estudo com dados individuais separa essas hipóteses, e o capítulo diz isso
+    explicitamente.</p>
+  </div>
+</section>
+
+<section id="estados">
+  <h2>Estado a estado: onde o bebê é registrado</h2>
+  <p>A proporção de bebês registrados com deformidade congênita dos pés varia de <b>0,68 por 1.000
+  nascidos vivos no Espírito Santo a 1,69 em Sergipe</b>, duas vezes e meia de diferença. Pé torto
+  não escolhe estado nessa proporção: o que varia, em boa parte, é o preenchimento da Declaração
+  de Nascido Vivo e o reconhecimento da deformidade na maternidade.</p>
+
+  <figure>
+    <img src="graficos/taxas_por_uf.png" alt="Gráfico de barras horizontais com a proporção de bebês registrados com deformidade congênita dos pés por 1.000 nascidos vivos em cada estado. Sergipe lidera com 1,69, seguido de Ceará com 1,53. Espírito Santo tem a menor, 0,68. Linhas marcam o Brasil, 0,99, e a prevalência global estimada, 1,18.">
+    <figcaption>Registros de Q66 por 1.000 nascidos vivos, por estado de residência da mãe, 2015 a
+    2025. Em coral, os estados acima da prevalência global estimada de 1,18 por 1.000. Fonte:
+    SINASC/DATASUS.</figcaption>
+  </figure>
+
+  <p>Oito estados registram acima da prevalência global estimada, sete deles no Nordeste e no
+  Norte. Na outra ponta, Espírito Santo, Rio de Janeiro, Amazonas, Maranhão e Acre registram menos
+  de 0,80 por 1.000. Se a prevalência real for parecida com a global, esses estados estão deixando
+  de registrar uma parcela relevante dos bebês, e registro perdido ao nascer costuma virar
+  tratamento começado tarde.</p>
+
+  <p>Um contraste que merece atenção: o Acre tem a segunda menor proporção de registro, 0,77 por
+  1.000, e a maior participação de revisões cirúrgicas do país, <b>71,5% das suas 270 cirurgias</b>.
+  São números pequenos, que pedem cautela, mas o desenho é o de uma rede que identifica pouco no
+  início e opera muito a recidiva depois. Na ponta oposta, Alagoas, Sergipe e Rio Grande do Norte
+  têm revisões abaixo de 4% das cirurgias.</p>
+</section>
+
+<section id="bebe">
+  <h2>Quem é o bebê registrado</h2>
+  <p><b>Seis em cada dez são meninos</b>, 60,7%, uma razão de cerca de três meninos para cada duas
+  meninas, compatível com o predomínio masculino descrito na literatura. Na cor/raça registrada,
+  56,2% são pardos, 33,4% brancos, 6,1% pretos, 1,1% indígenas e 0,4% amarelos, com apenas 2,7%
+  sem informação, um preenchimento bem melhor que o de outros sistemas do SUS.</p>
+
+  <figure>
+    <img src="graficos/perfil_sexo.png" alt="Barra horizontal dividida: meninos 60,7% e meninas 39,3% dos registros de deformidade congênita dos pés.">
+    <figcaption>Sexo dos bebês registrados com Q66, 2015 a 2025. Fonte: SINASC/DATASUS.</figcaption>
+  </figure>
+
+  <p>Dois dados do perfil importam para a linha de cuidado. <b>16,8% nasceram com baixo peso</b>,
+  abaixo de 2.500 gramas, e <b>14,9% são filhos de mães adolescentes</b>. São famílias que vão
+  precisar sustentar, por anos, um tratamento com gessos semanais no início e órtese todas as
+  noites depois. Distância do serviço, custo de deslocamento, sobrecarga do cuidador e comunicação
+  insuficiente com a equipe são as barreiras à adesão mais relatadas na literatura, e elas pesam
+  mais justamente onde o apoio é menor.</p>
+</section>
+
+<section id="ponseti">
+  <h2>O método de Ponseti, em linguagem direta</h2>
+  <p>O pé torto congênito é uma deformidade complexa, com quatro componentes que andam juntos:
+  <b>cavo</b>, a sola muito arqueada; <b>adução</b>, a parte da frente do pé virada para dentro;
+  <b>varo</b>, o calcanhar virado para dentro; e <b>equino</b>, o pé apontado para baixo, como o de
+  uma bailarina. É a anomalia congênita mais frequente do aparelho locomotor.</p>
+
+  <p>O método de Ponseti substituiu as grandes cirurgias de liberação como tratamento de primeira
+  escolha. Na série clássica, apenas 2,5% das crianças precisaram de cirurgia corretiva extensa.
+  Ele tem três fases, e a terceira é a mais longa e a mais decisiva.</p>
+
+  <div class="grade">
+    <div class="cartao">
+      <span class="etiqueta fase1">Fase 1 · semanas</span>
+      <h3>Gessos seriados</h3>
+      <p>Manipulação suave e gesso da ponta dos dedos até a coxa, trocado toda semana, corrigindo
+      os componentes na ordem certa. Quanto mais cedo começa, idealmente nas primeiras semanas de
+      vida, melhor.</p>
+    </div>
+    <div class="cartao">
+      <span class="etiqueta fase2">Fase 2 · um procedimento</span>
+      <h3>Tenotomia do Aquiles</h3>
+      <p>Na maioria dos casos, um corte percutâneo pequeno no tendão calcâneo libera o equino que o
+      gesso não resolve. Depois, mais um gesso por cerca de três semanas.</p>
+    </div>
+    <div class="cartao">
+      <span class="etiqueta fase3">Fase 3 · anos</span>
+      <h3>Órtese de abdução</h3>
+      <p>Botinhas ligadas por uma barra, com o pé tratado virado 70° para fora. Cerca de 23 horas
+      por dia nos três primeiros meses e umas 14 horas por dia, em geral no sono, até os quatro
+      anos. É aqui que o tratamento ganha ou perde.</p>
+    </div>
+  </div>
+
+  <h3>Quem faz o quê na linha de cuidado</h3>
+  <ol class="passos">
+    <li><b>Reconhecer e encaminhar cedo</b>
+    Na maternidade e na Atenção Primária: identificar a deformidade, registrar na Declaração de
+    Nascido Vivo e encaminhar sem tentar endireitar o pé na mão. Tempo até o primeiro gesso é
+    prognóstico.</li>
+    <li><b>Ortopedia coordena</b>
+    Classifica a deformidade, inclusive pelo escore de Pirani, conduz os gessos e a tenotomia,
+    prescreve a órtese e pactua a entrega para o dia da retirada do último gesso.</li>
+    <li><b>Oficina Ortopédica entrega</b>
+    Concede a órtese gratuitamente, ajusta e troca conforme o pé cresce. Atraso aqui é recidiva
+    anunciada.</li>
+    <li><b>Atenção Primária e eMulti sustentam</b>
+    Acompanhamento no território, monitoramento da adesão, busca ativa por agentes comunitários,
+    teleconsulta e apoio à família. A Terapia Ocupacional entra na orientação do cuidador, na
+    prevenção de atrasos motores e na adaptação de atividades como calçar, vestir e brincar.</li>
+    <li><b>Vigiar a recidiva</b>
+    Recidiva detectada cedo costuma responder a uma série curta de gessos e à retomada da órtese.
+    Tarde, vira transferência de tendão, osteotomia e cirurgia de revisão, que é o número que este
+    painel viu crescer.</li>
+  </ol>
+
+  <p>O objetivo do tratamento não é um pé anatomicamente idêntico ao normal. É um pé
+  <b>plantígrado, flexível, indolor e funcional</b>, que sustente a criança andando, correndo e
+  brincando. Esse objetivo é alcançável para a grande maioria, com gesso, um procedimento pequeno
+  e uma órtese usada do jeito certo. O que os dados mostram é que o Brasil ainda perde crianças no
+  caminho entre essas três coisas.</p>
+</section>
+
+<section id="metodo">
+  <h2>Método e limites</h2>
+  <p>Este painel traduz para o público o capítulo de livro das autoras e atualiza a série dele até
+  2025, com o mesmo método. Os dados foram coletados em dezembro de 2026 no TabNet do DATASUS, e o
+  código de coleta, os dados em CSV e os gráficos estão no repositório, para qualquer pessoa
+  reproduzir.</p>
+  <ul>
+    <li><b>Nascimentos:</b> SINASC, nascidos vivos por residência da mãe. Deformidade congênita dos
+    pés é o tipo de anomalia correspondente à categoria Q66 da CID-10.</li>
+    <li><b>Cirurgias:</b> SIH/SUS, AIH aprovadas por ano de processamento e local de residência,
+    para os procedimentos SIGTAP 04.08.05.076-4, 04.08.05.034-9 e 04.08.05.077-2. Nenhum registro
+    desses procedimentos foi encontrado no SIA/SUS, ou seja, eles acontecem em regime de internação.</li>
+    <li><b>Órtese:</b> busca no SIGTAP, competência de novembro de 2026, pelos termos abdução e pé
+    torto e inspeção do subgrupo de órteses, próteses e meios auxiliares de locomoção.</li>
+    <li><b>Período:</b> 2015 a 2025, anos completos. O capítulo analisou 2015 a 2024 e encontrou
+    26.522 registros de Q66 e 28.004 cirurgias; a coleta deste painel reproduziu exatamente esses
+    dois números para o mesmo período, o que confere o método.</li>
+  </ul>
+  <h3>Limites que precisam estar na mesa</h3>
+  <ul>
+    <li>A categoria Q66 inclui outras deformidades congênitas dos pés além do pé torto, e depende
+    da qualidade do preenchimento da Declaração de Nascido Vivo.</li>
+    <li>Os dados do SIH são internações, não crianças: a mesma criança pode aparecer mais de uma
+    vez, e o setor privado fica fora.</li>
+    <li>Não é possível saber, nesta base, a idade, a causa ou o tratamento prévio de cada criança,
+    nem distinguir revisão após cirurgia primária de revisão após recidiva do Ponseti.</li>
+    <li>Os valores em reais são nominais, sem correção pela inflação.</li>
+    <li>Parte da literatura citada pelo capítulo apoia-se no guia de cuidado do Ministério da Saúde
+    ainda em versão preliminar para consulta pública.</li>
+  </ul>
+
+  <h3>Referências</h3>
+  <ol class="referencias">
+    <li>Costa JC, Cardoso MB. Pé torto congênito no SUS (2015–2024): aumento das revisões cirúrgicas
+    e ausência de registro da órtese de abdução. In: <i>SUS II ED</i>. Editora Humanize, 2026.
+    ISBN 978-65-5255-087-3. DOI 10.5281/zenodo.24881780.</li>
+    <li>Brasil. Ministério da Saúde. DATASUS. Sistema de Informações sobre Nascidos Vivos (SINASC)
+    e Sistema de Informações Hospitalares do SUS (SIH/SUS), via TabNet. Coleta em dezembro de 2026.</li>
+    <li>Brasil. Ministério da Saúde. SIGTAP: Sistema de Gerenciamento da Tabela de Procedimentos,
+    Medicamentos e OPM do SUS. Competência 11/2026.</li>
+    <li>Brasil. Ministério da Saúde. Guia de cuidado integral às pessoas com pé torto congênito
+    idiopático: documento preliminar para consulta pública. Brasília, 2025.</li>
+    <li>Brasil. Ministério da Saúde. Portaria GM/MS nº 5.689, de 7 de novembro de 2024, que institui
+    a Câmara Técnica Assessora sobre o Pé Torto Congênito.</li>
+    <li>Brasil. Ministério da Saúde. Portaria GM/MS nº 635, de 22 de maio de 2023, que institui as
+    equipes multiprofissionais na Atenção Primária à Saúde (eMulti).</li>
+    <li>Smythe T, Rotenberg S, Lavy C. The global birth prevalence of clubfoot: a systematic review
+    and meta-analysis. <i>EClinicalMedicine</i>, 2023. DOI 10.1016/j.eclinm.2023.102178.</li>
+    <li>Ponseti I. <i>Congenital clubfoot: fundamentals of treatment</i>. Oxford University Press,
+    1996.</li>
+    <li>Morcuende JA et al. Radical reduction in the rate of extensive corrective surgery for
+    clubfoot using the Ponseti method. <i>Pediatrics</i>, 2004. DOI 10.1542/peds.113.2.376.</li>
+    <li>Dobbs MB et al. Factors predictive of outcome after use of the Ponseti method for the
+    treatment of idiopathic clubfeet. <i>J Bone Joint Surg Am</i>, 2004.
+    DOI 10.2106/00004623-200401000-00005.</li>
+    <li>Zionts LE, Dietz FR. Bracing following correction of idiopathic clubfoot using the Ponseti
+    method. <i>J Am Acad Orthop Surg</i>, 2010. DOI 10.5435/00124635-201008000-00005.</li>
+    <li>Hosseinzadeh P, Kelly DM, Zionts LE. Management of the relapsed clubfoot following treatment
+    using the Ponseti method. <i>J Am Acad Orthop Surg</i>, 2017. DOI 10.5435/JAAOS-D-15-00624.</li>
+    <li>Lara LCR et al. Treatment of idiopathic congenital clubfoot using the Ponseti method: ten
+    years of experience. <i>Rev Bras Ortop</i>, 2013. DOI 10.1016/j.rboe.2013.01.001.</li>
+    <li>Nogueira MP et al. Ponseti Brasil: a national program to eradicate neglected clubfoot.
+    <i>Iowa Orthop J</i>, 2011.</li>
+  </ol>
+</section>
+
+</main>
+
+<footer>
+  <div class="miolo">
+    <p><b>Pé Torto em Números</b>, painel de dados do SUS feito por
+    <a href="https://github.com/julianakrmem">Juliana Carmem Costa</a>, estudante de Medicina na FAG
+    e de Terapia Ocupacional na UniFatecie, a partir do capítulo escrito com a Dra. Maria Beatriz
+    Cardoso como coautora e orientadora.</p>
+    <p>Conteúdo educacional. Não substitui avaliação médica nem orientação do serviço que acompanha
+    a criança. Se o seu bebê nasceu com o pé virado para dentro, procure a unidade de saúde e peça
+    encaminhamento precoce para ortopedia pediátrica: no pé torto, tempo é tratamento.</p>
+    <p>Dados públicos do DATASUS, código aberto no
+    <a href="https://github.com/julianakrmem/pe-torto-em-numeros">repositório do projeto</a>.
+    Veja também o painel irmão,
+    <a href="https://julianakrmem.github.io/fraturas-que-falam/">Fraturas que Falam</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
